@@ -549,6 +549,14 @@ const translations = [
   ['关闭时导出的备份不含第三方数据源凭据', 'When off, exported backups omit third-party API credentials', '关闭时导出的备份不含第三方数据源凭据', '關閉時匯出的備份不會包含第三方資料來源憑證'],
   ['凭据文件路径不能是符号链接', 'Credentials file path cannot be a symbolic link.', '凭据文件路径不能是符号链接', '憑證檔案路徑不能是符號連結'],
   ['无法读取凭据文件：%@', 'Unable to read credentials file: %@', '无法读取凭据文件：%@', '無法讀取憑證檔案：%@'],
+  ['更新', 'Updates', '更新', '更新'],
+  ['设置自动检查 Inlet 新版本的频率', 'Choose how often Inlet checks for updates automatically', '设置自动检查 Inlet 新版本的频率', '設定自動檢查 Inlet 新版本的頻率'],
+  ['运行时静默', 'Silently while running', '运行时静默', '執行時靜默'],
+  ['启动时', 'At startup', '启动时', '啟動時'],
+  ['每日一次', 'Once per day', '每日一次', '每日一次'],
+  ['每周一次', 'Once per week', '每周一次', '每週一次'],
+  ['每月一次', 'Once per month', '每月一次', '每月一次'],
+  ['从不', 'Never', '从不', '從不'],
 ];
 
 const stateTranslations = [

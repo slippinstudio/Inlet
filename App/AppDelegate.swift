@@ -69,7 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             anchor: statusBarController.button
         )
         startNetworkMonitoring()
-        _ = applicationUpdater
+        applicationUpdater.start()
         DNSManager.shared.validateHelperIfNeeded()
 
         // 必须在主线程同步配置，确保代理提早设置完毕
