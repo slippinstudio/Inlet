@@ -5,8 +5,8 @@ import SwiftUI
 enum SettingsCategory: Int, CaseIterable, Identifiable {
     case general
     case services
-    case dataSources
-    case system
+    case permissions
+    case logging
     case about
 
     var id: Int { rawValue }
@@ -15,8 +15,8 @@ enum SettingsCategory: Int, CaseIterable, Identifiable {
         switch self {
         case .general: L10n.string("通用")
         case .services: L10n.string("服务")
-        case .dataSources: L10n.string("数据源")
-        case .system: L10n.string("系统")
+        case .permissions: L10n.string("权限")
+        case .logging: L10n.string("日志")
         case .about: L10n.string("关于")
         }
     }
@@ -25,8 +25,8 @@ enum SettingsCategory: Int, CaseIterable, Identifiable {
         switch self {
         case .general: "gearshape"
         case .services: "shippingbox"
-        case .dataSources: "key"
-        case .system: "wrench.and.screwdriver"
+        case .permissions: "hand.raised"
+        case .logging: "doc.text"
         case .about: "info.circle"
         }
     }
@@ -54,6 +54,8 @@ final class SettingsWindowModel {
 /// Replicates Alcove's native NSToolbar preference settings window.
 @MainActor
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
+    private static let contentSize = NSSize(width: 460, height: 520)
+
     private let model = SettingsWindowModel()
     private let settingsToolbar = NSToolbar(identifier: "inlet-settings")
     private let mihomoViewModel: MihomoViewModel
@@ -76,13 +78,13 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         let hostingController = NSHostingController(rootView: rootView)
 
         let window = NSWindow(
-            contentRect: NSRect(x: 0, y: 0, width: 540, height: 560),
+            contentRect: NSRect(origin: .zero, size: Self.contentSize),
             styleMask: [.titled, .closable],
             backing: .buffered,
             defer: false
         )
         window.contentViewController = hostingController
-        window.setContentSize(NSSize(width: 540, height: 560))
+        window.setContentSize(Self.contentSize)
         window.title = ""
         window.titleVisibility = .visible
         window.titlebarAppearsTransparent = true

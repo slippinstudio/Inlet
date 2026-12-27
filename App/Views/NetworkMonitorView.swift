@@ -96,7 +96,7 @@ struct NetworkMonitorView: View {
         .alert("Helper 未安装", isPresented: $showHelperNotInstalledAlert) {
             Button("前往设置") {
                 windowCoordinator.hideMainWindow()
-                StandaloneWindowManager.shared.openSettings(category: .system)
+                StandaloneWindowManager.shared.openSettings(category: .permissions)
             }
             Button("取消", role: .cancel) { }
         } message: {

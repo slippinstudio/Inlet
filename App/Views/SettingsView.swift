@@ -20,6 +20,7 @@ struct SettingsView: View {
     @State private var loginItemManager = LoginItemManager.shared
     @State private var languageController = ApplicationLanguageController.shared
     @State private var logSettings = LogSettings.shared
+    @State private var updateController = ApplicationUpdateController.shared
 
     @State private var isExporting = false
     @State private var isImporting = false
@@ -44,20 +45,20 @@ struct SettingsView: View {
                 case .general:
                     scrollContainer {
                         generalSettingsSection
+                        exportImportSection
                     }
                 case .services:
                     scrollContainer {
                         mihomoSettingsSection
-                    }
-                case .dataSources:
-                    scrollContainer {
                         apiKeySettingsSection
                     }
-                case .system:
+                case .permissions:
                     scrollContainer {
                         permissionsSection
+                    }
+                case .logging:
+                    scrollContainer {
                         loggingSection
-                        exportImportSection
                     }
                 }
             }
@@ -254,6 +255,40 @@ struct SettingsView: View {
                         }
                     }
                     .labelsHidden()
+                    .buttonBorderShape(.roundedRectangle)
+                    .controlSize(.regular)
+                    .fixedSize()
+                }
+                .padding(.vertical, 8)
+            }
+
+            settingsSection("更新") {
+                HStack(alignment: .center, spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("检查更新")
+                            .font(.body)
+                        Text("设置自动检查 Inlet 新版本的频率")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+
+                    Spacer()
+
+                    Picker("检查更新", selection: Binding(
+                        get: { updateController.updateCheckSchedule },
+                        set: { updateController.setUpdateCheckSchedule($0) }
+                    )) {
+                        Text(UpdateCheckSchedule.silent.title).tag(UpdateCheckSchedule.silent)
+                        Text(UpdateCheckSchedule.onLaunch.title).tag(UpdateCheckSchedule.onLaunch)
+                        Divider()
+                        Text(UpdateCheckSchedule.daily.title).tag(UpdateCheckSchedule.daily)
+                        Text(UpdateCheckSchedule.weekly.title).tag(UpdateCheckSchedule.weekly)
+                        Text(UpdateCheckSchedule.monthly.title).tag(UpdateCheckSchedule.monthly)
+                        Divider()
+                        Text(UpdateCheckSchedule.never.title).tag(UpdateCheckSchedule.never)
+                    }
+                    .labelsHidden()
+                    .buttonBorderShape(.roundedRectangle)
                     .controlSize(.regular)
                     .fixedSize()
                 }
@@ -287,22 +322,22 @@ struct SettingsView: View {
 
     private func mihomoSettingsFields(config: Binding<MihomoConfig>) -> some View {
         settingsSection("Mihomo 内核") {
-            VStack(alignment: .leading, spacing: 14) {
-                VStack(alignment: .leading, spacing: 6) {
+            VStack(alignment: .leading, spacing: 10) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("Mihomo 应用路径")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     ClearableSettingsField(placeholder: "输入 Mihomo 应用路径", text: config.appBundlePath)
                 }
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("内核文件路径")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                     ClearableSettingsField(placeholder: "输入内核文件路径", text: config.kernelPath)
                 }
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
                     HStack(spacing: 8) {
                         Text("GitHub Releases URL")
                             .font(.caption)
@@ -322,7 +357,7 @@ struct SettingsView: View {
                     ClearableSettingsField(placeholder: "输入 GitHub Releases URL", text: config.githubReleasesURL)
                 }
 
-                VStack(alignment: .leading, spacing: 6) {
+                VStack(alignment: .leading, spacing: 4) {
                     Text("内核文件名模板")
                         .font(.caption)
                         .foregroundStyle(.secondary)
@@ -366,7 +401,7 @@ struct SettingsView: View {
                 "支持免费访问",
                 subtitle: "配置第三方数据源凭据；未配置时使用免费版或跳过付费源"
             ) {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
                     APIKeyInputRow(label: "IPinfo", placeholder: "Token", value: $settings.apiKeys.ipinfoToken, helpURL: "https://ipinfo.io/signup")
                     APIKeyInputRow(label: "ipapi.is", placeholder: "API Key", value: $settings.apiKeys.ipapiKey, helpURL: "https://ipapi.is/")
                     APIKeyInputRow(label: "DB-IP", placeholder: "API Key", value: $settings.apiKeys.dbipKey, helpURL: "https://db-ip.com/api/")
@@ -376,7 +411,7 @@ struct SettingsView: View {
             }
 
             settingsSection("付费数据源") {
-                VStack(alignment: .leading, spacing: 14) {
+                VStack(alignment: .leading, spacing: 10) {
                     APIKeyInputRow(label: "AbuseIPDB", placeholder: "API Key", value: $settings.apiKeys.abuseipdbKey, helpURL: "https://www.abuseipdb.com/api")
                     APIKeyInputRow(label: "IP2Location", placeholder: "API Key", value: $settings.apiKeys.ip2locationKey, helpURL: "https://www.ip2location.io/")
                     APIKeyInputRow(label: "ipregistry", placeholder: "API Key", value: $settings.apiKeys.ipregistryKey, helpURL: "https://ipregistry.co/")
@@ -394,40 +429,49 @@ struct SettingsView: View {
                 if index > 0 {
                     Divider()
                 }
-                HStack(alignment: .center, spacing: 12) {
-                    Image(systemName: permission.isGranted ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                        .foregroundStyle(Color(permission.statusColor))
-                        .font(.system(size: 14))
+                VStack(alignment: .leading, spacing: 8) {
+                    HStack(alignment: .top, spacing: 10) {
+                        Image(systemName: permission.isGranted ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                            .foregroundStyle(Color(permission.statusColor))
+                            .font(.system(size: 14))
+                            .padding(.top, 2)
 
-                    VStack(alignment: .leading, spacing: 2) {
-                        HStack(alignment: .firstTextBaseline, spacing: 6) {
-                            Text(permission.type.displayName)
-                                .font(.system(size: 13, weight: .medium))
-                            Text(permission.statusText)
+                        VStack(alignment: .leading, spacing: 2) {
+                            HStack(alignment: .firstTextBaseline, spacing: 6) {
+                                Text(permission.type.displayName)
+                                    .font(.system(size: 13, weight: .medium))
+                                Text(permission.statusText)
+                                    .font(.caption)
+                                    .foregroundStyle(Color(permission.statusColor))
+                                    .fixedSize()
+                            }
+                            Text(permission.detailText)
                                 .font(.caption)
-                                .foregroundStyle(Color(permission.statusColor))
-                                .fixedSize()
+                                .foregroundStyle(permission.isGranted ? Color.secondary : Color.orange)
+                                .fixedSize(horizontal: false, vertical: true)
                         }
-                        Text(permission.detailText)
-                            .font(.caption)
-                            .foregroundStyle(permission.isGranted ? Color.secondary : Color.orange)
-                            .fixedSize(horizontal: false, vertical: true)
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .frame(maxWidth: .infinity, alignment: .leading)
 
                     switch permission.type {
                     case .accessibility:
                         if !permission.isGranted {
-                            Button("打开设置") {
-                                permissionManager.openAccessibilitySettings()
+                            HStack {
+                                Spacer()
+                                Button("打开设置") {
+                                    permissionManager.openAccessibilitySettings()
+                                }
+                                .buttonStyle(.glassProminent)
+                                .controlSize(.regular)
+                                .fixedSize()
                             }
-                            .buttonStyle(.glassProminent)
-                            .controlSize(.regular)
-                            .fixedSize()
                         }
                     case .helperTool:
-                        HelperActionButton(dnsManager: dnsManager)
-                            .fixedSize()
+                        HStack {
+                            Spacer()
+                            HelperActionButton(dnsManager: dnsManager)
+                                .fixedSize()
+                        }
                     }
                 }
                 .padding(.vertical, 8)
@@ -451,6 +495,7 @@ struct SettingsView: View {
                     }
                 }
                 .labelsHidden()
+                .buttonBorderShape(.roundedRectangle)
                 .controlSize(.regular)
                 .fixedSize()
             }
@@ -744,10 +789,9 @@ private struct APIKeyInputRow: View {
     let placeholder: String
     @Binding var value: String
     let helpURL: String
-    @State private var isSecure = true
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 6) {
+        VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Text(L10n.string(label))
                     .font(.caption)
@@ -768,22 +812,12 @@ private struct APIKeyInputRow: View {
                 .help("获取 API Key")
             }
 
-            HStack(spacing: 8) {
-                ClearableSettingsField(placeholder: placeholder, text: $value, isSecure: isSecure)
-                    .accessibilityLabel(L10n.string(label))
-
-                Button {
-                    isSecure.toggle()
-                } label: {
-                    Image(systemName: isSecure ? "eye.slash" : "eye")
-                        .foregroundStyle(.secondary)
-                        .font(.system(size: 12))
-                        .frame(width: DesignSystem.Input.actionHeight, height: DesignSystem.Input.actionHeight)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel(isSecure ? Text("显示") : Text("隐藏"))
-                .help(isSecure ? L10n.string("显示") : L10n.string("隐藏"))
-            }
+            ClearableSettingsField(
+                placeholder: placeholder,
+                text: $value,
+                isSecret: true,
+                accessibilityLabel: L10n.string(label)
+            )
         }
     }
 }
@@ -791,31 +825,75 @@ private struct APIKeyInputRow: View {
 private struct ClearableSettingsField: View {
     let placeholder: String
     @Binding var text: String
-    var isSecure = false
+    var isSecret = false
+    var accessibilityLabel: String? = nil
+    @State private var isRevealed = false
+    @State private var focusBridge = NativeTextFieldFocusBridge()
+
+    private var trailingInset: CGFloat {
+        let buttonCount = (text.isEmpty ? 0 : 1) + (isSecret ? 1 : 0)
+        switch buttonCount {
+        case 0: return 0
+        case 1: return 24
+        default: return 44
+        }
+    }
 
     var body: some View {
         Group {
-            if isSecure {
-                SecureField(L10n.string(placeholder), text: $text)
+            if isSecret && !isRevealed {
+                NativeInsetTextField(
+                    placeholder: L10n.string(placeholder),
+                    text: $text,
+                    isSecure: true,
+                    trailingInset: trailingInset,
+                    accessibilityLabel: accessibilityLabel,
+                    focusBridge: focusBridge
+                )
             } else {
-                TextField(L10n.string(placeholder), text: $text)
+                NativeInsetTextField(
+                    placeholder: L10n.string(placeholder),
+                    text: $text,
+                    isSecure: false,
+                    trailingInset: trailingInset,
+                    accessibilityLabel: accessibilityLabel,
+                    focusBridge: focusBridge
+                )
             }
         }
-        .padding(.trailing, DesignSystem.Input.actionHeight)
-        .inletTextField()
         .overlay(alignment: .trailing) {
-            if !text.isEmpty {
-                Button {
-                    text = ""
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .foregroundStyle(.secondary)
-                        .frame(width: DesignSystem.Input.actionHeight, height: DesignSystem.Input.actionHeight)
+            if !text.isEmpty || isSecret {
+                HStack(spacing: 2) {
+                    if !text.isEmpty {
+                        Button {
+                            text = ""
+                        } label: {
+                            Image(systemName: "xmark.circle.fill")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 18, height: 18)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("清空"))
+                        .help("清空")
+                    }
+
+                    if isSecret {
+                        Button {
+                            focusBridge.captureFocusIfEditing()
+                            isRevealed.toggle()
+                        } label: {
+                            Image(systemName: isRevealed ? "eye" : "eye.slash")
+                                .font(.system(size: 11))
+                                .foregroundStyle(.secondary)
+                                .frame(width: 18, height: 18)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(isRevealed ? Text("隐藏") : Text("显示"))
+                        .help(isRevealed ? L10n.string("隐藏") : L10n.string("显示"))
+                    }
                 }
-                .buttonStyle(.plain)
-                .accessibilityLabel(Text("清空"))
-                .help("清空")
-                .padding(.trailing, 4)
+                .padding(.trailing, 5)
             }
         }
     }

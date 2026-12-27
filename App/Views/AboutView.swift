@@ -71,5 +71,5 @@ struct AboutView: View {
 
 #Preview {
     AboutView()
-        .frame(width: 540, height: 500)
+        .frame(width: 460, height: 520)
 }
