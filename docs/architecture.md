@@ -22,7 +22,7 @@ Inlet 是 macOS 26+ 的 Apple Silicon 菜单栏应用，由两个进程组成：
 `ContentView` 采用原生 `.regularMaterial` 背景与 380×580pt 紧凑布局。顶部 `PopoverNavigationBar` 使用紧凑的原生 `.segmented` 分段栏切换三个 Tab；底部以低高度无外框图标分别提供「设置」（打开独立设置窗口）与「退出」。
 
 `StandaloneWindowManager` 统一管理所有独立窗口：
-- **设置窗口（`SettingsWindowController`）**：采用原生 `NSToolbar`（`.preference` 样式），固定内容尺寸 460×520pt，包含 `通用`、`服务`、`权限`、`日志`、`关于` 5 个 Tab。窗口关闭时如有未保存修改会通过 Sheet 提示保存或放弃。
+- **设置窗口（`SettingsWindowController`）**：采用原生 `NSToolbar`（`.preference` 样式），内容宽度 420pt、高度按内容自适应（最小 450pt），包含 `通用`、`服务`、`权限`、`日志`、`关于` 5 个 Tab。窗口关闭时如有未保存修改会通过 Sheet 提示保存或放弃。
 - **场景编辑窗口（`SceneEditorWindowController`）**：单实例独立窗口，统一通过 `SceneStore` 读写应用控制与 DNS 控制场景，具备未保存草稿的切换与关闭确认保护。
 - **网络检测窗口（`NetworkToolWindowController`）**：为 `IP 查询`、`DNS 测试` 和 `IP 质量` 各维护一个可复用的 `.fullSizeContentView` 透明标题栏窗口（仅保留关闭按钮，无默认分割条）。初始态支持 `Esc` 直接关窗，执行态与结果态不响应 `Esc`；DNS 测试与 IP 质量检测进行中整个窗口即为 `DNSProgressBackdrop` 全幅流光进度条，结果态按实测内容高度平滑自适应缩放。
 

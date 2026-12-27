@@ -10,6 +10,8 @@
 	<true/>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Inlet 需要控制其他应用程序的启动和退出，以便在切换网络场景时自动管理应用。</string>
+	<key>SUAllowsAutomaticUpdates</key>
+	<true/>
 	<key>SUAutomaticallyUpdate</key>
 	<false/>
 	<key>SUEnableAutomaticChecks</key>

@@ -29,9 +29,21 @@ struct SettingsView: View {
     @State private var showImportConfirmAlert = false
     @State private var importedData: InletExportData?
     @State private var showLanguageRestartAlert = false
+    @State private var scrollContentHeight: CGFloat = 0
+    @State private var saveBarHeight: CGFloat = 0
 
     private var showsSaveBar: Bool {
         settingsViewModel.hasChanges
+    }
+
+    private func reportPreferredHeight() {
+        let barHeight = showsSaveBar ? saveBarHeight : 0
+        if windowModel.selectedCategory == .about {
+            windowModel.onPreferredHeightChange?(SettingsWindowController.minimumContentHeight + barHeight)
+            return
+        }
+        guard scrollContentHeight > 0 else { return }
+        windowModel.onPreferredHeightChange?(scrollContentHeight + 1 + barHeight)
     }
 
     var body: some View {
@@ -42,6 +54,9 @@ struct SettingsView: View {
                 switch windowModel.selectedCategory {
                 case .about:
                     AboutView()
+                        .onAppear {
+                            reportPreferredHeight()
+                        }
                 case .general:
                     scrollContainer {
                         generalSettingsSection
@@ -65,34 +80,50 @@ struct SettingsView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
 
             if showsSaveBar {
-                Divider()
-                HStack(spacing: 10) {
-                    Text("存在未保存的修改")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                    Spacer()
-                    Button("放弃修改") {
-                        settingsViewModel.reload()
-                    }
-                    .buttonStyle(.glass)
-                    .controlSize(.regular)
-                    .disabled(isImporting || isExporting)
-                    Button("保存配置", action: saveSettings)
-                        .buttonStyle(.glassProminent)
+                VStack(spacing: 0) {
+                    Divider()
+                    HStack(spacing: 10) {
+                        Text("存在未保存的修改")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                        Spacer()
+                        Button("放弃修改") {
+                            settingsViewModel.reload()
+                        }
                         .controlSize(.regular)
-                        .disabled(!settingsViewModel.canSaveConfiguration || mihomoViewModel.isLoading || mihomoViewModel.isDownloading || isImporting || isExporting)
+                        .disabled(isImporting || isExporting)
+                        Button("保存配置", action: saveSettings)
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.regular)
+                            .disabled(!settingsViewModel.canSaveConfiguration || mihomoViewModel.isLoading || mihomoViewModel.isDownloading || isImporting || isExporting)
+                    }
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
                 }
-                .padding(.horizontal, 20)
-                .padding(.vertical, 12)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { height in
+                    saveBarHeight = height
+                    reportPreferredHeight()
+                }
             }
         }
-        .buttonBorderShape(.capsule)
+        .buttonBorderShape(.roundedRectangle)
         .overlay(alignment: .top) {
             ToastOverlay().padding(.top, 10)
         }
         .onAppear {
             permissionManager.refresh()
             loginItemManager.refreshStatus()
+        }
+        .onChange(of: windowModel.selectedCategory) { _, newCategory in
+            if newCategory != .about {
+                scrollContentHeight = 0
+            }
+        }
+        .onChange(of: showsSaveBar) { _, isShown in
+            if !isShown {
+                saveBarHeight = 0
+                reportPreferredHeight()
+            }
         }
         .alert("确认导入", isPresented: $showImportConfirmAlert) {
             Button("取消", role: .cancel) {
@@ -142,6 +173,12 @@ struct SettingsView: View {
             .padding(.horizontal, 20)
             .padding(.vertical, 18)
             .frame(maxWidth: .infinity, alignment: .leading)
+            .onGeometryChange(for: CGFloat.self) { geometry in
+                geometry.size.height
+            } action: { height in
+                scrollContentHeight = height
+                reportPreferredHeight()
+            }
         }
     }
 
@@ -222,7 +259,6 @@ struct SettingsView: View {
                             Button("打开系统设置") {
                                 loginItemManager.openSystemSettings()
                             }
-                            .buttonStyle(.glass)
                             .controlSize(.regular)
                         }
                     }
@@ -255,7 +291,6 @@ struct SettingsView: View {
                         }
                     }
                     .labelsHidden()
-                    .buttonBorderShape(.roundedRectangle)
                     .controlSize(.regular)
                     .fixedSize()
                 }
@@ -278,7 +313,6 @@ struct SettingsView: View {
                         get: { updateController.updateCheckSchedule },
                         set: { updateController.setUpdateCheckSchedule($0) }
                     )) {
-                        Text(UpdateCheckSchedule.silent.title).tag(UpdateCheckSchedule.silent)
                         Text(UpdateCheckSchedule.onLaunch.title).tag(UpdateCheckSchedule.onLaunch)
                         Divider()
                         Text(UpdateCheckSchedule.daily.title).tag(UpdateCheckSchedule.daily)
@@ -288,11 +322,35 @@ struct SettingsView: View {
                         Text(UpdateCheckSchedule.never.title).tag(UpdateCheckSchedule.never)
                     }
                     .labelsHidden()
-                    .buttonBorderShape(.roundedRectangle)
                     .controlSize(.regular)
                     .fixedSize()
                 }
                 .padding(.vertical, 8)
+
+                Divider()
+
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("自动安装更新")
+                            .font(.body)
+                        Text("下载完成后在后台自动静默安装更新")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Toggle("自动安装更新", isOn: Binding(
+                        get: {
+                            updateController.updateCheckSchedule != .never
+                                && updateController.automaticallyInstallsUpdates
+                        },
+                        set: { updateController.setAutomaticallyInstallsUpdates($0) }
+                    ))
+                    .labelsHidden()
+                    .toggleStyle(.switch)
+                    .controlSize(.mini)
+                }
+                .padding(.vertical, 8)
+                .disabled(updateController.updateCheckSchedule == .never)
             }
         }
     }
@@ -313,7 +371,6 @@ struct SettingsView: View {
                         mihomoViewModel.loadConfig()
                         mihomoViewModel.refreshStatus()
                     }
-                    .buttonStyle(.glass)
                 }
                 .padding(.vertical, 8)
             }
@@ -392,7 +449,6 @@ struct SettingsView: View {
                     Button("重试") {
                         settingsViewModel.retryAPIKeyLoad()
                     }
-                    .buttonStyle(.glass)
                 }
                 .padding(.vertical, 8)
             }
@@ -429,49 +485,41 @@ struct SettingsView: View {
                 if index > 0 {
                     Divider()
                 }
-                VStack(alignment: .leading, spacing: 8) {
-                    HStack(alignment: .top, spacing: 10) {
-                        Image(systemName: permission.isGranted ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
-                            .foregroundStyle(Color(permission.statusColor))
-                            .font(.system(size: 14))
-                            .padding(.top, 2)
+                HStack(alignment: .center, spacing: 12) {
+                    Image(systemName: permission.isGranted ? "checkmark.circle.fill" : "exclamationmark.circle.fill")
+                        .foregroundStyle(Color(permission.statusColor))
+                        .font(.system(size: 14))
 
-                        VStack(alignment: .leading, spacing: 2) {
-                            HStack(alignment: .firstTextBaseline, spacing: 6) {
-                                Text(permission.type.displayName)
-                                    .font(.system(size: 13, weight: .medium))
-                                Text(permission.statusText)
-                                    .font(.caption)
-                                    .foregroundStyle(Color(permission.statusColor))
-                                    .fixedSize()
-                            }
-                            Text(permission.detailText)
+                    VStack(alignment: .leading, spacing: 2) {
+                        HStack(alignment: .firstTextBaseline, spacing: 6) {
+                            Text(permission.type.displayName)
+                                .font(.system(size: 13, weight: .medium))
+                                .layoutPriority(1)
+                            Text(permission.statusText)
                                 .font(.caption)
-                                .foregroundStyle(permission.isGranted ? Color.secondary : Color.orange)
-                                .fixedSize(horizontal: false, vertical: true)
+                                .foregroundStyle(Color(permission.statusColor))
+                                .fixedSize()
                         }
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                        Text(permission.detailText)
+                            .font(.caption)
+                            .foregroundStyle(permission.isGranted ? Color.secondary : Color.orange)
+                            .fixedSize(horizontal: false, vertical: true)
                     }
+                    .frame(maxWidth: .infinity, alignment: .leading)
 
                     switch permission.type {
                     case .accessibility:
                         if !permission.isGranted {
-                            HStack {
-                                Spacer()
-                                Button("打开设置") {
-                                    permissionManager.openAccessibilitySettings()
-                                }
-                                .buttonStyle(.glassProminent)
-                                .controlSize(.regular)
-                                .fixedSize()
+                            Button("打开设置") {
+                                permissionManager.openAccessibilitySettings()
                             }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.regular)
+                            .fixedSize()
                         }
                     case .helperTool:
-                        HStack {
-                            Spacer()
-                            HelperActionButton(dnsManager: dnsManager)
-                                .fixedSize()
-                        }
+                        HelperActionButton(dnsManager: dnsManager)
+                            .fixedSize()
                     }
                 }
                 .padding(.vertical, 8)
@@ -495,7 +543,6 @@ struct SettingsView: View {
                     }
                 }
                 .labelsHidden()
-                .buttonBorderShape(.roundedRectangle)
                 .controlSize(.regular)
                 .fixedSize()
             }
@@ -521,7 +568,6 @@ struct SettingsView: View {
                         Toast.error(L10n.string("无法打开日志文件夹"))
                     }
                 }
-                .buttonStyle(.glass)
                 .fixedSize()
             }
             .padding(.vertical, 8)
@@ -548,7 +594,6 @@ struct SettingsView: View {
                         Text("导入配置")
                     }
                 }
-                .buttonStyle(.glass)
                 .controlSize(.regular)
                 .disabled(isImporting || isExporting)
             }
@@ -578,7 +623,7 @@ struct SettingsView: View {
                         Text("导出配置")
                     }
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.borderedProminent)
                 .controlSize(.regular)
                 .disabled(isImporting || isExporting)
             }
@@ -694,31 +739,29 @@ private struct HelperActionButton: View {
         Group {
             switch dnsManager.helperStatus {
             case .enabledUnhealthy, .healthy:
-                HStack(spacing: 8) {
+                VStack(alignment: .trailing, spacing: 6) {
                     Button {
                         checkHelperHealth()
                     } label: {
                         actionLabel("检查 Helper", isActive: operation == .healthCheck)
                     }
-                    .buttonStyle(.glass)
 
                     Button(role: .destructive) {
                         uninstallHelper()
                     } label: {
                         actionLabel("卸载 Helper", isActive: operation == .uninstall)
                     }
-                    .buttonStyle(.glass)
                 }
             case .requiresApproval:
                 Button("打开登录项设置") { dnsManager.openHelperApprovalSettings() }
-                    .buttonStyle(.glassProminent)
+                    .buttonStyle(.borderedProminent)
             case .unsupportedSigning, .notInstalled:
                 Button {
                     installHelper()
                 } label: {
                     actionLabel("安装 Helper", isActive: operation == .install)
                 }
-                .buttonStyle(.glassProminent)
+                .buttonStyle(.borderedProminent)
             }
         }
         .controlSize(.regular)

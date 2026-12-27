@@ -49,17 +49,22 @@ enum SettingsCategory: Int, CaseIterable, Identifiable {
 @Observable
 final class SettingsWindowModel {
     var selectedCategory: SettingsCategory = .general
+    @ObservationIgnored var onPreferredHeightChange: ((CGFloat) -> Void)?
 }
 
 /// Replicates Alcove's native NSToolbar preference settings window.
 @MainActor
 final class SettingsWindowController: NSWindowController, NSWindowDelegate {
-    private static let contentSize = NSSize(width: 460, height: 520)
+    static let contentWidth: CGFloat = 420
+    static let minimumContentHeight: CGFloat = 450
+    private static let contentSize = NSSize(width: contentWidth, height: minimumContentHeight)
 
     private let model = SettingsWindowModel()
     private let settingsToolbar = NSToolbar(identifier: "inlet-settings")
     private let mihomoViewModel: MihomoViewModel
     private let settingsViewModel: SettingsViewModel
+    private var resizeGeneration = 0
+    private var lastFittingHeight: CGFloat = minimumContentHeight
 
     init(
         networkMonitor: NetworkMonitor,
@@ -76,6 +81,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             .environment(mihomoViewModel)
             .environment(settingsViewModel)
         let hostingController = NSHostingController(rootView: rootView)
+        hostingController.sizingOptions = []
 
         let window = NSWindow(
             contentRect: NSRect(origin: .zero, size: Self.contentSize),
@@ -85,7 +91,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         )
         window.contentViewController = hostingController
         window.setContentSize(Self.contentSize)
-        window.title = ""
+        window.contentMinSize = Self.contentSize
+        window.title = L10n.string("Inlet 设置")
         window.titleVisibility = .visible
         window.titlebarAppearsTransparent = true
         window.isReleasedWhenClosed = false
@@ -96,7 +103,76 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         super.init(window: window)
         window.delegate = self
         shouldCascadeWindows = false
+        model.onPreferredHeightChange = { [weak self] height in
+            self?.scheduleResize(toFit: height)
+        }
         configureToolbar(for: window)
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(handleWindowScreenChange(_:)),
+            name: NSWindow.didChangeScreenNotification,
+            object: window
+        )
+    }
+
+    @objc private func handleWindowScreenChange(_ notification: Notification) {
+        resizeWindow(toFit: lastFittingHeight)
+    }
+
+    private func scheduleResize(toFit fittingHeight: CGFloat) {
+        resizeGeneration += 1
+        let generation = resizeGeneration
+        Task { @MainActor [weak self] in
+            await Task.yield()
+            guard let self, generation == self.resizeGeneration else { return }
+            self.resizeWindow(toFit: fittingHeight)
+        }
+    }
+
+    private func resizeWindow(toFit fittingHeight: CGFloat) {
+        guard let window, fittingHeight.isFinite, fittingHeight > 0 else { return }
+        lastFittingHeight = fittingHeight
+        let visibleFrame = window.screen?.visibleFrame ?? NSScreen.main?.visibleFrame
+        let chromeHeight = window.frameRect(
+            forContentRect: NSRect(x: 0, y: 0, width: Self.contentWidth, height: 100)
+        ).height - 100
+        let maxAllowedContentHeight: CGFloat
+        if let visibleFrame {
+            maxAllowedContentHeight = max(0, min(720, visibleFrame.height - chromeHeight - 24))
+        } else {
+            maxAllowedContentHeight = 720
+        }
+        let effectiveMinHeight = min(Self.minimumContentHeight, maxAllowedContentHeight)
+        let contentHeight = min(max(effectiveMinHeight, fittingHeight), maxAllowedContentHeight)
+        let targetMinSize = NSSize(width: Self.contentWidth, height: effectiveMinHeight)
+        if abs(window.contentMinSize.height - targetMinSize.height) > 0.5
+            || abs(window.contentMinSize.width - targetMinSize.width) > 0.5 {
+            window.contentMinSize = targetMinSize
+        }
+
+        let oldFrame = window.frame
+        let contentRect = NSRect(x: 0, y: 0, width: Self.contentWidth, height: contentHeight)
+        var newFrame = window.frameRect(forContentRect: contentRect)
+        newFrame.origin.x = oldFrame.origin.x
+        newFrame.origin.y = oldFrame.maxY - newFrame.height
+        if let visibleFrame {
+            if newFrame.minY < visibleFrame.minY {
+                newFrame.origin.y = visibleFrame.minY
+            }
+            if newFrame.maxY > visibleFrame.maxY {
+                newFrame.origin.y = visibleFrame.maxY - newFrame.height
+            }
+            if newFrame.maxX > visibleFrame.maxX {
+                newFrame.origin.x = visibleFrame.maxX - newFrame.width
+            }
+            if newFrame.minX < visibleFrame.minX {
+                newFrame.origin.x = visibleFrame.minX
+            }
+        }
+        guard abs(oldFrame.height - newFrame.height) > 0.5
+            || abs(oldFrame.origin.x - newFrame.origin.x) > 0.5
+            || abs(oldFrame.origin.y - newFrame.origin.y) > 0.5 else { return }
+        window.setFrame(newFrame, display: true, animate: false)
     }
 
     @available(*, unavailable)

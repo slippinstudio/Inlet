@@ -299,7 +299,6 @@ const translations = [
   ['极简、高效、智能的网络自动化工具', 'Minimal, efficient, intelligent network automation', '极简、高效、智能的网络自动化工具', '極簡、高效、智慧的網路自動化工具'],
   ['检查更新', 'Check for Updates', '检查更新', '檢查更新'],
   ['版本 %@', 'Version %@', '版本 %@', '版本 %@'],
-  ['Copyright © 2025-2026 SlippinDylan Studio', 'Copyright © 2025–2026 SlippinDylan Studio', 'Copyright © 2025-2026 SlippinDylan Studio', 'Copyright © 2025-2026 SlippinDylan Studio'],
   ['list.separator', ', ', '、', '、'],
   ['极低', 'Very Low', '极低', '極低'],
   ['低', 'Low', '低', '低'],
@@ -551,12 +550,15 @@ const translations = [
   ['无法读取凭据文件：%@', 'Unable to read credentials file: %@', '无法读取凭据文件：%@', '無法讀取憑證檔案：%@'],
   ['更新', 'Updates', '更新', '更新'],
   ['设置自动检查 Inlet 新版本的频率', 'Choose how often Inlet checks for updates automatically', '设置自动检查 Inlet 新版本的频率', '設定自動檢查 Inlet 新版本的頻率'],
-  ['运行时静默', 'Silently while running', '运行时静默', '執行時靜默'],
   ['启动时', 'At startup', '启动时', '啟動時'],
   ['每日一次', 'Once per day', '每日一次', '每日一次'],
   ['每周一次', 'Once per week', '每周一次', '每週一次'],
   ['每月一次', 'Once per month', '每月一次', '每月一次'],
   ['从不', 'Never', '从不', '從不'],
+  ['Inlet 设置', 'Inlet Settings', 'Inlet 设置', 'Inlet 設定'],
+  ['检查更新…', 'Check for Updates…', '检查更新…', '檢查更新…'],
+  ['自动安装更新', 'Automatically install updates', '自动安装更新', '自動安裝更新'],
+  ['下载完成后在后台自动静默安装更新', 'Install downloaded updates automatically in the background', '下载完成后在后台自动静默安装更新', '下載完成後在背景自動靜默安裝更新'],
 ];
 
 const stateTranslations = [
@@ -588,7 +590,7 @@ const stateTranslations = [
 ].map(([key, zhHans, zhHant]) => [key, key, zhHans, zhHant]);
 
 // Runtime string keys need not expose ambiguous or invalid Swift identifiers.
-const runtimeOnlyKeys = new Set(['-', '%lld%%', '%lld', 'DNS 控制', 'DNS控制', 'IP 类型', 'IP类型', '• 清除 ARP 缓存', '清除 ARP 缓存']);
+const runtimeOnlyKeys = new Set(['-', '%lld%%', '%lld', 'DNS 控制', 'DNS控制', 'IP 类型', 'IP类型', '• 清除 ARP 缓存', '清除 ARP 缓存', '检查更新…']);
 
 export function renderCatalog() {
   const entries = [...translations, ...stateTranslations];
