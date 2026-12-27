@@ -22,7 +22,7 @@ Inlet 是 macOS 26+ 的 Apple Silicon 菜单栏应用，由两个进程组成：
 `ContentView` 采用原生 `.regularMaterial` 背景与 380×580pt 紧凑布局。顶部 `PopoverNavigationBar` 使用紧凑的原生 `.segmented` 分段栏切换三个 Tab；底部以低高度无外框图标分别提供「设置」（打开独立设置窗口）与「退出」。
 
 `StandaloneWindowManager` 统一管理所有独立窗口：
-- **设置窗口（`SettingsWindowController`）**：采用原生 `NSToolbar`（`.preference` 样式），包含 `通用`、`服务`、`数据源`、`系统`、`关于` 5 个 Tab。窗口关闭时如有未保存修改会通过 Sheet 提示保存或放弃。
+- **设置窗口（`SettingsWindowController`）**：采用原生 `NSToolbar`（`.preference` 样式），固定内容尺寸 460×520pt，包含 `通用`、`服务`、`权限`、`日志`、`关于` 5 个 Tab。窗口关闭时如有未保存修改会通过 Sheet 提示保存或放弃。
 - **场景编辑窗口（`SceneEditorWindowController`）**：单实例独立窗口，统一通过 `SceneStore` 读写应用控制与 DNS 控制场景，具备未保存草稿的切换与关闭确认保护。
 - **网络检测窗口（`NetworkToolWindowController`）**：为 `IP 查询`、`DNS 测试` 和 `IP 质量` 各维护一个可复用的 `.fullSizeContentView` 透明标题栏窗口（仅保留关闭按钮，无默认分割条）。初始态支持 `Esc` 直接关窗，执行态与结果态不响应 `Esc`；DNS 测试与 IP 质量检测进行中整个窗口即为 `DNSProgressBackdrop` 全幅流光进度条，结果态按实测内容高度平滑自适应缩放。
 
@@ -34,7 +34,7 @@ Inlet 是 macOS 26+ 的 Apple Silicon 菜单栏应用，由两个进程组成：
 
 网络工具分为系统维护（DNS 深度清理）、Mihomo 内核（状态概要与备份/恢复/替换原地操作）和网络检测（点击打开独立窗口）。Mihomo 操作结果通过 `MihomoViewModel.currentOperationResult` 展示最近一次属于当前内核路径的操作反馈。
 
-设置窗口中「通用」包含开机自启与语言，「服务」包含 Mihomo 路径与下载源，「数据源」包含 API Key（标签在上、输入框在下），「系统」包含权限/Helper、日志与配置导入导出，「关于」展示应用图标、版本胶囊、检查更新与版权。导入成功后同步规范化场景至 `SceneStore`。
+设置窗口中「通用」包含开机自启、语言、自动检查更新频率（由 Sparkle 2 驱动）与配置导入导出，「服务」包含 Mihomo 路径/下载源与 API Key（标签在上、输入框在下），「权限」包含辅助功能与 Helper 管理，「日志」包含日志等级与日志文件入口，「关于」展示应用图标、版本胶囊、检查更新与版权。导入成功后同步规范化场景至 `SceneStore`。
 
 界面提供 English、简体中文和繁體中文，默认跟随系统。`ApplicationLanguageController` 将用户选择保存在应用 `UserDefaults` 域，并仅在指定语言时写入 `AppleLanguages`；切回跟随系统时删除该覆盖。语言变更通过 `ApplicationRelaunchController` 重启后完整生效，该明确终止意图不会被 Cmd+Q 的隐藏窗口行为拦截。语言偏好不属于 `.inlet` 导入导出格式。
 
@@ -51,7 +51,7 @@ Inlet 是 macOS 26+ 的 Apple Silicon 菜单栏应用，由两个进程组成：
 
 依赖方向通常为 `View → ViewModel/Coordinator → Service/UseCase → 系统或外部边界`。新增功能应沿用这一方向，不让 View 直接承载复杂 IO，也不让底层 Service 依赖具体页面。
 
-普通数据输入保留原生文本编辑控件，统一使用 36pt 高的圆角外框及系统语义颜色，聚焦与校验失败时显示相应边框。相邻操作按钮高 28pt，与输入框间隔 8pt、垂直居中。查询、测试、清空和密码显隐操作位于输入框旁。设置页的路径使用可编辑输入框；设置输入框均提供清空按钮，API Key 的显示切换位于输入框后，帮助入口位于标题旁。
+数据输入保留原生 macOS `.roundedBorder` / `.roundedBezel` 文本编辑控件与焦点环，校验失败时叠加红色描边；设置页输入框通过 `NativeInsetTextField` 在 `drawingRect(forBounds:)` 右侧预留内边距（并在编辑态同步调整 field editor），将清空与密码显隐按钮置于输入框内部右侧，帮助入口位于标题旁。所有下拉 `Picker` 显式使用 `.buttonBorderShape(.roundedRectangle)` 保持原生圆角矩形样式。
 
 ## 网络场景
 
