@@ -5,9 +5,10 @@
 //  Created by SlippinDylan on 2025/12/31.
 //
 
-import Foundation
-import UserNotifications
 import AppKit
+import Foundation
+import Observation
+import UserNotifications
 
 /// 通知管理器
 ///
@@ -22,6 +23,7 @@ import AppKit
 /// - @MainActor 确保 UI 操作线程安全
 /// - 实现 UNUserNotificationCenterDelegate 处理前台通知
 @MainActor
+@Observable
 final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     // MARK: - Singleton
 
@@ -31,7 +33,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
     // MARK: - Properties
 
     /// 通知中心
-    private let center = UNUserNotificationCenter.current()
+    @ObservationIgnored private let center = UNUserNotificationCenter.current()
 
     /// 当前授权状态
     private(set) var authorizationStatus: UNAuthorizationStatus = .notDetermined
@@ -75,12 +77,14 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
             return granted
         } catch {
             AppLogger.error("请求通知权限失败", error: error)
+            _ = await refreshAuthorizationStatus()
             return false
         }
     }
 
-    /// 更新授权状态
-    private func updateAuthorizationStatus() async {
+    /// 刷新当前系统通知授权状态
+    @discardableResult
+    func refreshAuthorizationStatus() async -> UNAuthorizationStatus {
         let settings = await center.notificationSettings()
         authorizationStatus = settings.authorizationStatus
 
@@ -94,6 +98,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         }
 
         AppLogger.debug("通知授权状态: \(statusText)")
+        return authorizationStatus
     }
 
     /// 检查是否已授权
@@ -130,7 +135,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         interruptionLevel: UNNotificationInterruptionLevel = .active
     ) async {
         // Refresh status on demand so changes in System Settings take effect without relaunching.
-        await updateAuthorizationStatus()
+        _ = await refreshAuthorizationStatus()
         guard isAuthorized else {
             AppLogger.warning("通知未授权，无法发送: \(title)")
             return

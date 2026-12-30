@@ -11,6 +11,8 @@
 		BE7C5A66305ACCE70041C3BF /* Inlet.icon in Resources */ = {isa = PBXBuildFile; fileRef = BE7C5A65305ACCE70041C3BF /* Inlet.icon */; };
 		BE8D0002305B000000000001 /* InletHelper/studio.slippindylan.Inlet.helper.plist in Embed LaunchDaemon */ = {isa = PBXBuildFile; fileRef = BE8D0001305B000000000001 /* InletHelper/studio.slippindylan.Inlet.helper.plist */; };
 		BE8D0004305B000000000001 /* Sparkle in Frameworks */ = {isa = PBXBuildFile; productRef = BE8D0006305B000000000001 /* Sparkle */; };
+		BE8D0007305B000000000001 /* GrantKit in Frameworks */ = {isa = PBXBuildFile; productRef = BE8D0008305B000000000001 /* GrantKit */; };
+		BE8D000A305B000000000001 /* OnboardKit in Frameworks */ = {isa = PBXBuildFile; productRef = BE8D000B305B000000000001 /* OnboardKit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -97,6 +99,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				BE8D0004305B000000000001 /* Sparkle in Frameworks */,
+				BE8D0007305B000000000001 /* GrantKit in Frameworks */,
+				BE8D000A305B000000000001 /* OnboardKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -163,6 +167,8 @@
 			name = Inlet;
 			packageProductDependencies = (
 				BE8D0006305B000000000001 /* Sparkle */,
+				BE8D0008305B000000000001 /* GrantKit */,
+				BE8D000B305B000000000001 /* OnboardKit */,
 			);
 			productName = Inlet;
 			productReference = BE6E6C7F2EFC5EF2008F6A66 /* Inlet.app */;
@@ -222,6 +228,8 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				BE8D0005305B000000000001 /* XCRemoteSwiftPackageReference "Sparkle" */,
+				BE8D0009305B000000000001 /* XCRemoteSwiftPackageReference "GrantKit" */,
+				BE8D000C305B000000000001 /* XCRemoteSwiftPackageReference "OnboardKit" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = BE6E6C802EFC5EF2008F6A66 /* Products */;
@@ -552,6 +560,22 @@
 				version = 2.10.0;
 			};
 		};
+		BE8D0009305B000000000001 /* XCRemoteSwiftPackageReference "GrantKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/slippinstudio/GrantKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.4;
+			};
+		};
+		BE8D000C305B000000000001 /* XCRemoteSwiftPackageReference "OnboardKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/slippinstudio/OnboardKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.3;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -559,6 +583,16 @@
 			isa = XCSwiftPackageProductDependency;
 			package = BE8D0005305B000000000001 /* XCRemoteSwiftPackageReference "Sparkle" */;
 			productName = Sparkle;
+		};
+		BE8D0008305B000000000001 /* GrantKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE8D0009305B000000000001 /* XCRemoteSwiftPackageReference "GrantKit" */;
+			productName = GrantKit;
+		};
+		BE8D000B305B000000000001 /* OnboardKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BE8D000C305B000000000001 /* XCRemoteSwiftPackageReference "OnboardKit" */;
+			productName = OnboardKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

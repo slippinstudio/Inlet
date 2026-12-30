@@ -51,6 +51,7 @@ final class DNSManager {
     private var pendingUnregistration: Task<Void, Error>?
     private var helperGeneration = 0
     var isChangingHelperRegistration: Bool { helperOperation == .mutating }
+    var isProbingHelperHealth: Bool { helperOperation == .probing }
     private var hasAttemptedAutomaticRepair = false
 
     private var helperService: SMAppService {
