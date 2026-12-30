@@ -49,6 +49,7 @@ enum SettingsCategory: Int, CaseIterable, Identifiable {
 @Observable
 final class SettingsWindowModel {
     var selectedCategory: SettingsCategory = .general
+    @ObservationIgnored weak var window: NSWindow?
     @ObservationIgnored var onPreferredHeightChange: ((CGFloat) -> Void)?
 }
 
@@ -101,6 +102,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         window.standardWindowButton(.zoomButton)?.isHidden = true
 
         super.init(window: window)
+        model.window = window
         window.delegate = self
         shouldCascadeWindows = false
         model.onPreferredHeightChange = { [weak self] height in
@@ -231,6 +233,10 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
             }
         }
         return false
+    }
+
+    func windowWillClose(_ notification: Notification) {
+        PermissionGuidanceService.shared.close(for: .settings)
     }
 
     private func configureToolbar(for window: NSWindow) {

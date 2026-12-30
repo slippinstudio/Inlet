@@ -4,7 +4,7 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$repo_root"
 
-default_tests=(GatewayInfoReader DNSServiceResolver GzipDecompressor WindowCoordinator SettingsViewModel LogFileWriter MihomoKernelPath DNSProgressAnimation MihomoTerminationWaitState IPDataSourceAggregation IPQuery DNSSceneApplication ScenePersistence AsyncDNSOperations MihomoProcessIdentity StreamingDetection MihomoDownloadProgress AppControl SceneApplicationSelection)
+default_tests=(GatewayInfoReader DNSServiceResolver GzipDecompressor WindowCoordinator SettingsViewModel LogFileWriter MihomoKernelPath DNSProgressAnimation MihomoTerminationWaitState IPDataSourceAggregation IPQuery DNSSceneApplication ScenePersistence AsyncDNSOperations MihomoProcessIdentity StreamingDetection MihomoDownloadProgress AppControl SceneApplicationSelection OnboardingLaunchPolicy)
 
 if [[ "${1:-}" == "--help" ]]; then
   printf '%s\n' \
@@ -41,6 +41,7 @@ run_test() {
     IPQuery) sources=(App/Utils/L10n.swift App/Utils/GeoUtils.swift App/Utils/NetworkValidator.swift App/Utils/URLRequest+Extensions.swift App/Models/IPQueryModels.swift App/Services/APIKeyManager.swift App/Services/IPAPIRateLimit.swift App/Services/IPQueryService.swift App/Models/IPQualityModels.swift App/Services/IPDataSourceService.swift App/Services/IPDataSourceService+Parsers.swift) ;;
     IPDataSourceAggregation) sources=(App/Models/IPQualityModels.swift App/Services/APIKeyManager.swift App/Services/IPAPIRateLimit.swift App/Services/IPDataSourceService.swift App/Services/IPDataSourceService+Parsers.swift App/UseCases/IPQuality/MultiSourceAggregationUseCase.swift) ;;
     PopoverContentLayout) sources=(App/Coordinators/WindowCoordinator.swift App/Coordinators/PopoverContentViewController.swift) ;;
+    OnboardingLaunchPolicy) sources=(App/Services/OnboardingLaunchPolicy.swift) ;;
     *) printf 'Unknown regression check: %s\n' "$name" >&2; return 1 ;;
   esac
 

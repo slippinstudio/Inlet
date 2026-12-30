@@ -33,13 +33,16 @@ final class ApplicationLanguageController {
 
     private let userDefaults: UserDefaults
 
+    let initialLanguage: ApplicationLanguage
     private(set) var selectedLanguage: ApplicationLanguage
 
     init(userDefaults: UserDefaults = .standard) {
         self.userDefaults = userDefaults
         userDefaults.register(defaults: [Key.selection: ApplicationLanguage.system.rawValue])
-        selectedLanguage = userDefaults.string(forKey: Key.selection)
+        let resolved = userDefaults.string(forKey: Key.selection)
             .flatMap(ApplicationLanguage.init(rawValue:)) ?? .system
+        initialLanguage = resolved
+        selectedLanguage = resolved
     }
 
     @discardableResult

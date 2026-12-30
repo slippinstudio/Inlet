@@ -7,6 +7,7 @@
 
 import SwiftUI
 import UniformTypeIdentifiers
+import UserNotifications
 
 struct SettingsView: View {
     @Environment(NetworkMonitor.self) private var networkMonitor
@@ -17,6 +18,7 @@ struct SettingsView: View {
 
     @State private var dnsManager = DNSManager.shared
     @State private var permissionManager = PermissionManager.shared
+    @State private var notificationManager = NotificationManager.shared
     @State private var loginItemManager = LoginItemManager.shared
     @State private var languageController = ApplicationLanguageController.shared
     @State private var logSettings = LogSettings.shared
@@ -264,6 +266,24 @@ struct SettingsView: View {
                     }
                 }
                 .padding(.vertical, 8)
+
+                Divider()
+
+                HStack(spacing: 12) {
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("onboarding.settings.title")
+                            .font(.body)
+                        Text("onboarding.settings.description")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    Button("onboarding.settings.reopen") {
+                        StandaloneWindowManager.shared.openOnboarding(manual: true)
+                    }
+                    .controlSize(.regular)
+                }
+                .padding(.vertical, 8)
             }
 
             settingsSection("语言") {
@@ -509,7 +529,10 @@ struct SettingsView: View {
 
                     switch permission.type {
                     case .helperTool:
-                        HelperActionButton(dnsManager: dnsManager)
+                        HelperActionButton(dnsManager: dnsManager, ownerWindow: windowModel.window)
+                            .fixedSize()
+                    case .notifications:
+                        NotificationActionButton(notificationManager: notificationManager, ownerWindow: windowModel.window)
                             .fixedSize()
                     }
                 }
@@ -718,6 +741,7 @@ struct SettingsView: View {
 
 private struct HelperActionButton: View {
     let dnsManager: DNSManager
+    weak var ownerWindow: NSWindow?
     @State private var operation: Operation?
 
     private enum Operation {
@@ -744,8 +768,13 @@ private struct HelperActionButton: View {
                     }
                 }
             case .requiresApproval:
-                Button("打开登录项设置") { dnsManager.openHelperApprovalSettings() }
-                    .buttonStyle(.borderedProminent)
+                Button("打开登录项设置") {
+                    PermissionGuidanceService.shared.openHelperGuide(
+                        owner: .settings,
+                        ownerWindow: ownerWindow
+                    )
+                }
+                .buttonStyle(.borderedProminent)
             case .unsupportedSigning, .notInstalled:
                 Button {
                     installHelper()
@@ -772,14 +801,21 @@ private struct HelperActionButton: View {
 
     private func installHelper() {
         operation = .install
+        let sessionToken = PermissionGuidanceService.shared.beginSession(
+            owner: .settings,
+            ownerWindow: ownerWindow
+        )
         dnsManager.installHelper { success, error in
             DispatchQueue.main.async {
                 operation = nil
                 if success {
+                    PermissionGuidanceService.shared.endSession(sessionToken)
                     Toast.success(L10n.string("DNS Helper 已成功安装"))
                 } else if dnsManager.helperStatus == .requiresApproval {
                     Toast.info(L10n.string("Helper 已注册，请在系统设置的登录项中批准"))
+                    PermissionGuidanceService.shared.openHelperGuide(session: sessionToken)
                 } else {
+                    PermissionGuidanceService.shared.endSession(sessionToken)
                     Toast.error(error?.localizedDescription ?? L10n.string("安装失败，请重试"))
                 }
             }
@@ -813,6 +849,82 @@ private struct HelperActionButton: View {
                 }
             }
         }
+    }
+}
+
+// MARK: - Notification Action Button
+
+private struct NotificationActionButton: View {
+    let notificationManager: NotificationManager
+    weak var ownerWindow: NSWindow?
+    @State private var isRequesting = false
+    @State private var activeRequestID: UUID?
+
+    var body: some View {
+        Group {
+            switch notificationManager.authorizationStatus {
+            case .authorized, .provisional:
+                Button("notifications.action.open_settings") {
+                    notificationManager.openSystemSettings()
+                }
+            case .denied:
+                Button("notifications.action.open_settings") {
+                    PermissionGuidanceService.shared.requestNotifications(
+                        owner: .settings,
+                        ownerWindow: ownerWindow
+                    )
+                }
+                .buttonStyle(.borderedProminent)
+            case .notDetermined:
+                Button {
+                    requestNotifications()
+                } label: {
+                    if isRequesting {
+                        ProgressView()
+                            .controlSize(.small)
+                            .padding(.horizontal, 8)
+                    } else {
+                        Text("notifications.action.request")
+                    }
+                }
+                .buttonStyle(.borderedProminent)
+                .disabled(isRequesting)
+            @unknown default:
+                Button("notifications.action.open_settings") {
+                    notificationManager.openSystemSettings()
+                }
+            }
+        }
+        .controlSize(.regular)
+        .onChange(of: notificationManager.authorizationStatus) { _, _ in
+            resetRequestState()
+        }
+        .onDisappear {
+            resetRequestState()
+        }
+    }
+
+    private func requestNotifications() {
+        let requestID = UUID()
+        activeRequestID = requestID
+        isRequesting = true
+        PermissionGuidanceService.shared.requestNotifications(
+            owner: .settings,
+            ownerWindow: ownerWindow,
+            onUpdated: {
+                finishRequest(requestID)
+            }
+        )
+    }
+
+    private func finishRequest(_ requestID: UUID) {
+        guard activeRequestID == requestID else { return }
+        resetRequestState()
+    }
+
+    private func resetRequestState() {
+        activeRequestID = nil
+        isRequesting = false
     }
 }
 

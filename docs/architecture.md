@@ -13,7 +13,7 @@ Inlet 是 macOS 26+ 的 Apple Silicon 菜单栏应用，由两个进程组成：
 
 ## 应用入口与菜单栏界面
 
-`App/InletApp.swift` 注册应用生命周期和全局菜单命令（`Cmd+,` 直达独立设置窗口，`Cmd+Q` 收起气泡或关闭当前活跃独立窗口），不创建默认主窗口。`App/AppDelegate.swift` 在应用级创建唯一的 `NetworkMonitor`、`SceneStore`、`MihomoViewModel`、`SettingsViewModel` 和 `NetworkToolsViewModel`，分别注入菜单栏 Popover 和 `StandaloneWindowManager`，并启动网络监听、Sparkle、通知和 Helper 健康检查。深度清理的 `NetworkToolsViewModel` 由应用级持有，执行入口拒绝重复请求。
+`App/InletApp.swift` 注册应用生命周期和全局菜单命令（`Cmd+,` 直达独立设置窗口，`Cmd+Q` 收起气泡或关闭当前活跃独立窗口），不创建默认主窗口。`App/AppDelegate.swift` 在应用级创建唯一的 `NetworkMonitor`、`SceneStore`、`MihomoViewModel`、`SettingsViewModel` 和 `NetworkToolsViewModel`，分别注入菜单栏 Popover 和 `StandaloneWindowManager`，在 Sparkle 初始化前经 `OnboardingLaunchPolicy` 完成并持久化新用户/升级老用户的引导状态判定，再启动网络监听、Sparkle、通知和 Helper 健康检查。深度清理的 `NetworkToolsViewModel` 由应用级持有，执行入口拒绝重复请求。
 
 `StatusBarController` 管理 `NSStatusItem`；左键与右键均切换原生 `NSPopover` 的展开与收起，气泡位于图标下方，顶部箭头由系统定位，SwiftUI 背景延伸到原生箭头区域，内容仍遵守安全区。登录项启动时保持收起，手动启动时展开。应用维持 accessory activation policy，不在 Dock 中添加图标；菜单栏底部退出按钮和语言重启终止进程。
 
@@ -22,6 +22,7 @@ Inlet 是 macOS 26+ 的 Apple Silicon 菜单栏应用，由两个进程组成：
 `ContentView` 采用原生 `.regularMaterial` 背景与 380×580pt 紧凑布局。顶部 `PopoverNavigationBar` 使用紧凑的原生 `.segmented` 分段栏切换三个 Tab；底部以低高度无外框图标分别提供「设置」（打开独立设置窗口）与「退出」。
 
 `StandaloneWindowManager` 统一管理所有独立窗口：
+- **新手引导窗口（`OnboardingWindowController`）**：基于 `OnboardKit` 呈现四步首次引导（欢迎、权限、启动与偏好、完成），经 `PermissionGuidanceService` 协调 DNS Helper 与系统通知授权及 `GrantKit` 伴随引导面板。仅在全新安装且手动启动时自动展示；升级老用户或登录项启动不自动弹出，用户随时可在设置页重新打开。
 - **设置窗口（`SettingsWindowController`）**：采用原生 `NSToolbar`（`.preference` 样式），内容宽度 420pt、高度按内容自适应（最小 450pt），包含 `通用`、`服务`、`权限`、`日志`、`关于` 5 个 Tab。窗口关闭时如有未保存修改会通过 Sheet 提示保存或放弃。
 - **场景编辑窗口（`SceneEditorWindowController`）**：单实例独立窗口，统一通过 `SceneStore` 读写应用控制与 DNS 控制场景，具备未保存草稿的切换与关闭确认保护。
 - **网络检测窗口（`NetworkToolWindowController`）**：为 `IP 查询`、`DNS 测试` 和 `IP 质量` 各维护一个可复用的 `.fullSizeContentView` 透明标题栏窗口（仅保留关闭按钮，无默认分割条）。初始态支持 `Esc` 直接关窗，执行态与结果态不响应 `Esc`；DNS 测试与 IP 质量检测进行中整个窗口即为 `DNSProgressBackdrop` 全幅流光进度条，结果态按实测内容高度平滑自适应缩放。
@@ -34,7 +35,7 @@ Inlet 是 macOS 26+ 的 Apple Silicon 菜单栏应用，由两个进程组成：
 
 网络工具分为系统维护（DNS 深度清理）、Mihomo 内核（状态概要与备份/恢复/替换原地操作）和网络检测（点击打开独立窗口）。Mihomo 操作结果通过 `MihomoViewModel.currentOperationResult` 展示最近一次属于当前内核路径的操作反馈。
 
-设置窗口中「通用」包含开机自启、语言、自动检查更新频率（由 Sparkle 2 驱动）与配置导入导出，「服务」包含 Mihomo 路径/下载源与 API Key（标签在上、输入框在下），「权限」用于管理 DNS Helper，「日志」包含日志等级与日志文件入口，「关于」展示应用图标、版本胶囊、检查更新与版权。导入成功后同步规范化场景至 `SceneStore`。
+设置窗口中「通用」包含开机自启、新手引导入口、语言、自动检查更新频率（由 Sparkle 2 驱动）与配置导入导出，「服务」包含 Mihomo 路径/下载源与 API Key（标签在上、输入框在下），「权限」用于管理 DNS Helper 与独立的系统通知授权（由 `PermissionGuidanceService` 统一协调系统授权与 `GrantKit` 引导面板），「日志」包含日志等级与日志文件入口，「关于」展示应用图标、版本胶囊、检查更新与版权。导入成功后同步规范化场景至 `SceneStore`。
 
 界面提供 English、简体中文和繁體中文，默认跟随系统。`ApplicationLanguageController` 将用户选择保存在应用 `UserDefaults` 域，并仅在指定语言时写入 `AppleLanguages`；切回跟随系统时删除该覆盖。语言变更通过 `ApplicationRelaunchController` 重启后完整生效，该明确终止意图不会被 Cmd+Q 的隐藏窗口行为拦截。语言偏好不属于 `.inlet` 导入导出格式。
 

@@ -43,7 +43,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         AppLogger.info("应用启动完成")
         NSApp.setActivationPolicy(.accessory)
         let statusBarController = StatusBarController(
-            onToggle: { WindowCoordinator.shared.toggleMainWindow() }
+            onToggle: {
+                StandaloneWindowManager.shared.suppressAutomaticOnboarding()
+                WindowCoordinator.shared.toggleMainWindow()
+            }
         )
         self.statusBarController = statusBarController
         StandaloneWindowManager.shared.configure(
@@ -68,6 +71,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             },
             anchor: statusBarController.button
         )
+        // Resolve and persist onboarding eligibility before startup services (such as Sparkle)
+        // write keys like SUHasLaunchedBefore into UserDefaults.
+        let launchResolution = OnboardingLaunchPolicy.resolveSynchronousLaunchState()
+        let isLoginItemLaunch = wasLaunchedAsLoginItem()
+        StandaloneWindowManager.shared.prepareOnboardingLaunch(
+            isDefaultLaunch: true,
+            isLoginItem: isLoginItemLaunch
+        )
+
         startNetworkMonitoring()
         applicationUpdater.start()
         PermissionManager.shared.refresh()
@@ -75,29 +87,35 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // 必须在主线程同步配置，确保代理提早设置完毕
         NotificationManager.shared.configure()
 
-        Task { @MainActor in
-            // 请求通知权限
-            let granted = await NotificationManager.shared.requestAuthorization()
-            if granted {
-                AppLogger.info("通知权限请求成功")
-            } else {
-                AppLogger.warning("通知权限请求被拒绝")
-            }
-        }
-
-        // 检测是否为开机自启动
-        if wasLaunchedAsLoginItem() {
+        if isLoginItemLaunch {
             AppLogger.info("应用通过开机自启动启动，保持菜单栏界面收起")
             // Login launch starts services without opening the interface.
             WindowCoordinator.shared.requestHide()
+            if launchResolution.needsNotificationConfirmation {
+                Task { @MainActor in
+                    let notificationStatus = await NotificationManager.shared.refreshAuthorizationStatus()
+                    StandaloneWindowManager.shared.reconcileOnboardingNotificationStatus(
+                        resolution: launchResolution,
+                        notificationStatus: notificationStatus
+                    )
+                }
+            }
+        } else if launchResolution.needsNotificationConfirmation {
+            Task { @MainActor [weak self] in
+                let notificationStatus = await NotificationManager.shared.refreshAuthorizationStatus()
+                StandaloneWindowManager.shared.reconcileOnboardingNotificationStatus(
+                    resolution: launchResolution,
+                    notificationStatus: notificationStatus
+                )
+                self?.presentManualLaunchInterface()
+            }
         } else {
-            AppLogger.info("应用手动启动，展开菜单栏界面")
-            // The popover and its retained content are ready before this request.
-            WindowCoordinator.shared.requestShow(tab: 0)
+            presentManualLaunchInterface()
         }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        StandaloneWindowManager.shared.suppressAutomaticOnboarding()
         WindowCoordinator.shared.showMainWindow()
         return false
     }
@@ -137,6 +155,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     // MARK: - Private Methods
+
+    private func presentManualLaunchInterface() {
+        switch StandaloneWindowManager.shared.manualLaunchPresentationAction {
+        case .presentOnboarding:
+            AppLogger.info("首次启动，展示新手引导窗口")
+            WindowCoordinator.shared.hideMainWindow()
+            StandaloneWindowManager.shared.openOnboarding(manual: false)
+        case .presentMainWindow:
+            AppLogger.info("应用手动启动，展开菜单栏界面")
+            // The popover and its retained content are ready before this request.
+            WindowCoordinator.shared.requestShow(tab: 0)
+        case .none:
+            AppLogger.info("启动期间已由外部交互打开界面，跳过自动展示")
+        }
+    }
 
     /// 检测应用是否通过开机自启动启动
     ///
