@@ -508,15 +508,6 @@ struct SettingsView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
 
                     switch permission.type {
-                    case .accessibility:
-                        if !permission.isGranted {
-                            Button("打开设置") {
-                                permissionManager.openAccessibilitySettings()
-                            }
-                            .buttonStyle(.borderedProminent)
-                            .controlSize(.regular)
-                            .fixedSize()
-                        }
                     case .helperTool:
                         HelperActionButton(dnsManager: dnsManager)
                             .fixedSize()

@@ -17,7 +17,7 @@ enum AppControlPresentation {
         }
         let image: NSImage
         do {
-            let application = try AppControlService(permissionManager: nil).resolve(reference)
+            let application = try AppControlService().resolve(reference)
             image = NSWorkspace.shared.icon(forFile: application.url.path)
         } catch {
             // An unavailable application remains editable and uses the generic application icon.

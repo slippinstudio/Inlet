@@ -3014,29 +3014,6 @@
         }
       }
     },
-    "打开设置": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open Settings"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "打开设置"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "開啟設定"
-          }
-        }
-      }
-    },
     "请使用带有效团队签名的 Inlet 安装 Helper": {
       "extractionState": "manual",
       "localizations": {
@@ -7527,29 +7504,6 @@
         }
       }
     },
-    "辅助功能权限": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accessibility Permission"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "辅助功能权限"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "輔助使用權限"
-          }
-        }
-      }
-    },
     "DNS Helper工具": {
       "extractionState": "manual",
       "localizations": {
@@ -7569,29 +7523,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "DNS Helper 工具"
-          }
-        }
-      }
-    },
-    "用于自动控制应用的启动和退出": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Used to launch and quit apps automatically"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用于自动控制应用的启动和退出"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "用於自動啟動與結束 App"
           }
         }
       }
@@ -7619,29 +7550,6 @@
         }
       }
     },
-    "请前往：系统设置 > 隐私与安全性 > 辅助功能，添加 Inlet": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Open System Settings > Privacy & Security > Accessibility and add Inlet"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "请前往：系统设置 > 隐私与安全性 > 辅助功能，添加 Inlet"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "請前往「系統設定」>「隱私權與安全性」>「輔助使用」，並加入 Inlet"
-          }
-        }
-      }
-    },
     "点击「安装 Helper」，然后在系统设置的登录项中允许 Inlet": {
       "extractionState": "manual",
       "localizations": {
@@ -7661,52 +7569,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "按一下「安裝 Helper」，然後在「系統設定」的登入項目中允許 Inlet"
-          }
-        }
-      }
-    },
-    "已授权": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Authorized"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已授权"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "已授權"
-          }
-        }
-      }
-    },
-    "未授权": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Not Authorized"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未授权"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "未授權"
           }
         }
       }
@@ -10493,29 +10355,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "已在執行"
-          }
-        }
-      }
-    },
-    "缺少辅助功能权限": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Accessibility permission is required"
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "缺少辅助功能权限"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "缺少輔助使用權限"
           }
         }
       }

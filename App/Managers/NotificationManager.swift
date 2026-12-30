@@ -62,7 +62,7 @@ final class NotificationManager: NSObject, UNUserNotificationCenterDelegate {
         AppLogger.info("请求通知权限")
 
         do {
-            let granted = try await center.requestAuthorization(options: [.alert, .sound, .badge])
+            let granted = try await center.requestAuthorization(options: [.alert, .sound])
 
             if granted {
                 AppLogger.info("✅ 通知权限已授予")

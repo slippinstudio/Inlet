@@ -38,9 +38,9 @@ test('renders complete English, Simplified Chinese, and Traditional Chinese loca
   }
 });
 
-test('provides the permission usage description in every supported language', () => {
+test('provides the local network usage description in every supported language', () => {
   const catalog = JSON.parse(readFileSync('App/InfoPlist.xcstrings', 'utf8'));
-  const localizations = catalog.strings.NSAppleEventsUsageDescription.localizations;
+  const localizations = catalog.strings.NSLocalNetworkUsageDescription.localizations;
   assert.deepEqual(Object.keys(localizations).sort(), ['en', 'zh-Hans', 'zh-Hant']);
   for (const localization of Object.values(localizations)) {
     assert.equal(localization.stringUnit.state, 'translated');

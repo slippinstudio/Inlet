@@ -70,7 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         startNetworkMonitoring()
         applicationUpdater.start()
-        DNSManager.shared.validateHelperIfNeeded()
+        PermissionManager.shared.refresh()
 
         // 必须在主线程同步配置，确保代理提早设置完毕
         NotificationManager.shared.configure()

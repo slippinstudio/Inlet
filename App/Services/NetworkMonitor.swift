@@ -8,7 +8,6 @@
 import Foundation
 import SystemConfiguration
 import AppKit
-import CoreWLAN
 import Observation
 import Network
 import UserNotifications
@@ -82,7 +81,6 @@ final class NetworkMonitor {
     private var networkUpdateTask: Task<Void, Never>?
     private var pathStatus: NWPath.Status?
     private var helperStatusObserver: NSObjectProtocol?
-    private var accessibilityObserver: NSObjectProtocol?
     private var scenes: [NetworkScene] = []
     private var dnsScenes: [DNSScene] = []
     private(set) var currentMatchedDNSScene: DNSScene?
@@ -134,7 +132,7 @@ final class NetworkMonitor {
         self.routerInfoService = routerInfoService
         self.sceneMatchingEngine = sceneMatchingEngine
         self.dnsSceneMatchingEngine = dnsSceneMatchingEngine
-        self.appControlService = appControlService ?? AppControlService(permissionManager: PermissionManager.shared)
+        self.appControlService = appControlService ?? AppControlService()
         self.appControlService.onDelayedTermination = { [weak self] application in
             guard let self else { return }
             self.appControlState.recordQuit(.terminated(application))
@@ -234,16 +232,6 @@ final class NetworkMonitor {
             }
         }
 
-        accessibilityObserver = NotificationCenter.default.addObserver(
-            forName: .inletAccessibilityDidGrant,
-            object: nil,
-            queue: .main
-        ) { [weak self] _ in
-            Task { @MainActor [weak self] in
-                self?.requestSceneMatch(triggeredByNetworkChange: false)
-            }
-        }
-
         AppLogger.info("✅ 网络监控已启动")
     }
 
@@ -265,10 +253,6 @@ final class NetworkMonitor {
         if let helperStatusObserver {
             NotificationCenter.default.removeObserver(helperStatusObserver)
             self.helperStatusObserver = nil
-        }
-        if let accessibilityObserver {
-            NotificationCenter.default.removeObserver(accessibilityObserver)
-            self.accessibilityObserver = nil
         }
         // A sent launch/quit request cannot be withdrawn; retain its receipt, then stop the stale plan.
         sceneMatchRetryTask?.cancel()

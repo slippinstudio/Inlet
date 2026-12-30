@@ -1,10 +1,5 @@
 import Foundation
 
-@MainActor
-final class PermissionManager {
-    func checkAccessibility() -> Bool { false }
-}
-
 enum L10n {
     static func string(_ value: String) -> String { value }
     static func format(_ value: String, _ args: CVarArg...) -> String { String(format: value, arguments: args) }
@@ -19,7 +14,7 @@ struct SceneApplicationSelectionTests {
 
         let root = FileManager.default.temporaryDirectory.appendingPathComponent("Inlet-AppSelection-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
-        let service = AppControlService(permissionManager: nil)
+        let service = AppControlService()
         var references: [String] = []
         for directory in ["Downloads", "Setapp"] {
             let url = root.appendingPathComponent(directory).appendingPathComponent("Same Name.app")

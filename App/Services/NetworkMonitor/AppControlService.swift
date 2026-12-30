@@ -3,7 +3,6 @@ import Foundation
 
 @MainActor
 final class AppControlService {
-    private let permissionManager: PermissionManager?
     private let runningApplications: () -> [NSRunningApplication]
     private let notificationCenter: NotificationCenter
     private let terminationTimeout: Duration
@@ -11,15 +10,13 @@ final class AppControlService {
     private var pendingTerminations = AppControlPendingTerminations()
     private var delayedTerminationObservation: MihomoTerminationWaitState?
 
-    convenience init(permissionManager: PermissionManager?) {
-        self.init(permissionManager: permissionManager,
-            runningApplications: { NSWorkspace.shared.runningApplications },
+    convenience init() {
+        self.init(runningApplications: { NSWorkspace.shared.runningApplications },
             notificationCenter: NSWorkspace.shared.notificationCenter)
     }
 
-    init(permissionManager: PermissionManager?, runningApplications: @escaping () -> [NSRunningApplication],
+    init(runningApplications: @escaping () -> [NSRunningApplication],
          notificationCenter: NotificationCenter, terminationTimeout: Duration = .seconds(10)) {
-        self.permissionManager = permissionManager
         self.runningApplications = runningApplications
         self.notificationCenter = notificationCenter
         self.terminationTimeout = terminationTimeout
@@ -89,9 +86,6 @@ final class AppControlService {
             application.matches(bundleIdentifier: $0.bundleIdentifier) && !$0.isTerminated
         }
         guard !running.isEmpty else { return .alreadyStopped }
-        if let permissionManager, !permissionManager.checkAccessibility() {
-            throw AppControlError.permissionDenied
-        }
         var terminatedApplication: AppControlApplication?
         for app in running {
             do {
@@ -203,7 +197,6 @@ enum AppControlError: LocalizedError {
     case ambiguousApplication(String)
     case invalidApplication(String)
     case cannotControlSelf
-    case permissionDenied
     case terminationRejected(String)
     case terminationTimeout(String)
 
@@ -213,7 +206,6 @@ enum AppControlError: LocalizedError {
         case .ambiguousApplication(let name): L10n.format("存在多个同名应用，请使用应用路径或 Bundle ID：%@", name)
         case .invalidApplication(let path): L10n.format("无法读取应用身份：%@", path)
         case .cannotControlSelf: L10n.string("不能控制 Inlet 自身")
-        case .permissionDenied: L10n.string("缺少辅助功能权限")
         case .terminationRejected(let name): L10n.format("应用拒绝退出：%@", name)
         case .terminationTimeout(let name): L10n.format("等待应用退出超时：%@", name)
         }

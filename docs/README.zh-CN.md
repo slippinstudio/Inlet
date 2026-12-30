@@ -69,7 +69,7 @@ Inlet 监听网络路径变化，读取默认网关的 IP 地址和 MAC 地址�
 
 修改 DNS 和运行深度清理需要安装 Inlet 独立的 `SMAppService` LaunchDaemon。请在设置中注册它；macOS 要求时输入管理员密码，如需批准则按提示前往系统设置。Helper 可以设置或清除 DNS 服务器、刷新 DNS 缓存，并执行需要特权的维护步骤。
 
-应用控制场景需要退出其他应用时，必须授予辅助功能权限；没有该权限时，Inlet 仍可监听网络。Inlet 仅支持自动替换用户可写且不位于 App Bundle 内的 Mihomo 内核；受保护位置需要手动处理。
+Inlet 仅支持自动替换用户可写且不位于 App Bundle 内的 Mihomo 内核；受保护位置需要手动处理。
 
 ## Mihomo
 

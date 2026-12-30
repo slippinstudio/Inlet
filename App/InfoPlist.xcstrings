@@ -13,25 +13,25 @@
         }
       }
     },
-    "NSAppleEventsUsageDescription" : {
-      "comment" : "Privacy - AppleEvents Sending Usage Description",
+    "NSLocalNetworkUsageDescription" : {
+      "comment" : "Privacy - Local Network Usage Description",
       "localizations" : {
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inlet controls other apps only when applying an app-control network scene."
+            "value" : "Inlet needs access to your local network to measure DNS server response times and diagnose DNS issues."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inlet 仅在应用控制网络场景生效时控制其他应用。"
+            "value" : "Inlet 需要访问本地网络，以测试局域网 DNS 服务器的响应速度并诊断 DNS 问题。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Inlet 僅在 App 控制網路場景生效時控制其他 App。"
+            "value" : "Inlet 需要存取本機網路，以測試區域網路 DNS 伺服器的回應速度並診斷 DNS 問題。"
           }
         }
       }

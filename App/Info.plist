@@ -8,8 +8,8 @@
 	<string>$(INLET_UPDATER_ENABLED)</string>
 	<key>LSUIElement</key>
 	<true/>
-	<key>NSAppleEventsUsageDescription</key>
-	<string>Inlet 需要控制其他应用程序的启动和退出，以便在切换网络场景时自动管理应用。</string>
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Inlet 需要访问本地网络，以测试局域网 DNS 服务器的响应速度并诊断 DNS 问题。</string>
 	<key>SUAllowsAutomaticUpdates</key>
 	<true/>
 	<key>SUAutomaticallyUpdate</key>

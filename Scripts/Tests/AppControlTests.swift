@@ -1,11 +1,6 @@
 import Foundation
 import AppKit
 
-@MainActor
-final class PermissionManager {
-    func checkAccessibility() -> Bool { false }
-}
-
 enum L10n {
     static func string(_ value: String) -> String { value }
     static func format(_ value: String, _ args: CVarArg...) -> String { String(format: value, arguments: args) }
@@ -77,7 +72,7 @@ struct AppControlTests {
         defer { try? FileManager.default.removeItem(at: root) }
         let plist = try PropertyListSerialization.data(fromPropertyList: ["CFBundleIdentifier": "com.example.Fixture", "CFBundlePackageType": "APPL"], format: .xml, options: 0)
         try plist.write(to: bundle.appendingPathComponent("Contents/Info.plist"))
-        let service = AppControlService(permissionManager: nil)
+        let service = AppControlService()
         let resolved = try service.resolve(bundle.path)
         precondition(resolved.bundleIdentifier == "com.example.Fixture" && resolved.url.path == bundle.path)
         do {
@@ -87,7 +82,7 @@ struct AppControlTests {
 
         let center = NotificationCenter()
         let delayedApp = FixtureApplication(identity: app.bundleIdentifier, url: app.url, pid: 1101)
-        let delayedService = AppControlService(permissionManager: nil, runningApplications: { [delayedApp] },
+        let delayedService = AppControlService(runningApplications: { [delayedApp] },
             notificationCenter: center, terminationTimeout: .milliseconds(5))
         var delayedReceipts: [AppControlApplication] = []
         delayedService.onDelayedTermination = { delayedReceipts.append($0) }
