@@ -39,6 +39,12 @@ final class OnboardingWindowController {
     }
 
     func present() {
+        if isPresenting, windowController.isBusy || DNSManager.shared.isChangingHelperRegistration {
+            WindowCoordinator.shared.hideMainWindow()
+            windowController.bringToFront()
+            return
+        }
+
         // Dismiss any active onboarding guidance session before re-presenting from Settings.
         PermissionGuidanceService.shared.close(for: .onboarding)
         isPresenting = true
@@ -101,7 +107,10 @@ final class OnboardingWindowController {
 
     private func updateSteps() {
         guard isPresenting else { return }
-        windowController.update(steps: steps)
+        windowController.update(
+            steps: steps,
+            isBusy: DNSManager.shared.isChangingHelperRegistration
+        )
     }
 
     private func permissionGranted() {
@@ -169,7 +178,7 @@ final class OnboardingWindowController {
             items: [
                 .init(
                     id: "dnsHelper",
-                    systemImage: "gearshape.2",
+                    icon: .system("gearshape.2"),
                     title: L10n.string("DNS Helper工具"),
                     description: L10n.string("用于修改系统 DNS 配置（需要系统批准）"),
                     isRequired: true,
@@ -190,7 +199,7 @@ final class OnboardingWindowController {
                 ),
                 .init(
                     id: "notifications",
-                    systemImage: "bell.badge",
+                    icon: .system("bell.badge"),
                     title: L10n.string("notifications.permission.title"),
                     description: L10n.string("notifications.permission.description"),
                     isRequired: false,
