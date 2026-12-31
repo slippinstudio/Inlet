@@ -4,6 +4,17 @@ All notable changes to Inlet releases are recorded here.
 
 ## [Unreleased]
 
+## [0.12.0] - 2026-12-31
+
+### 新增
+
+- 接入 `OnboardKit 1.0.5` 首次使用引导流程（含设置页重开入口），并接入 `GrantKit 1.0.4` 驱动 DNS Helper 与通知权限伴随引导。
+
+### 变更
+
+- 在 DNS Helper 注册或变更期间锁定引导导航与关闭操作，并修复忙碌期间重开引导误关会话且未置前的问题。
+- 移除未使用的辅助功能权限依赖与冗余 entitlements，并统一本地 Debug 无证书 ad-hoc 签名配置。
+
 ## [0.11.1] - 2026-12-27
 
 ### 变更
